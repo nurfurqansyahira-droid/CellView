@@ -1,0 +1,6 @@
+{
+  "name": "CellView",
+  "description": "Interactive microscopy and cellular biology atlas for undergraduate students, with authentic imaging, comparisons, and an AI tutor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
