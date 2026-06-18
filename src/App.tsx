@@ -8,16 +8,25 @@ import VideoGallery from "./components/VideoGallery.js";
 import AITutor from "./components/AITutor.js";
 import ModelPopup from "./components/ModelPopup.js";
 
+import PlantCellMicroscope from "./components/PlantCellMicroscope.js";
+import InteractiveLearning from "./components/InteractiveLearning.js";
+
 import { CELLS_DATA, IMAGES_DATA, VIDEOS_DATA, MICROSCOPES_INFO } from "./data/microscopyDataset.js";
 import { CellItem, MicroscopeImage, MicroscopeVideo } from "./types.js";
-import { BookOpen, Sparkles, Filter, Bookmark, Download, Check, Clipboard } from "lucide-react";
+import { BookOpen, Sparkles, Filter, Bookmark, Download, Check, Clipboard, Flame, Award, Trophy, GraduationCap, Star } from "lucide-react";
 
 export default function App() {
   const [activeCell, setActiveCell] = useState<CellItem>(CELLS_DATA[0]);
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [activeView, setActiveView] = useState<'home' | 'compare' | 'videos' | 'saved'>('home');
+  const [activeView, setActiveView] = useState<'home' | 'plant-cell' | 'learning' | 'compare' | 'videos' | 'saved'>('home');
   const [darkMode, setDarkMode] = useState<boolean>(false);
   const [explainImage, setExplainImage] = useState<MicroscopeImage | null>(null);
+
+  // Gamification & Student Progress State
+  const [studentXP, setStudentXP] = useState<number>(350);
+  const [streakCounter, setStreakCounter] = useState<number>(4);
+  const [completionsCount, setCompletionsCount] = useState<number>(1);
+  const [unlockedBadges, setUnlockedBadges] = useState<string[]>(["dapi-analyst"]);
 
   // Bookmarking System
   const [savedIds, setSavedIds] = useState<string[]>([]);
@@ -40,6 +49,8 @@ export default function App() {
       setSavedIds(prev => prev.filter(id => id !== image.id));
     } else {
       setSavedIds(prev => [...prev, image.id]);
+      // Reward Student XP
+      setStudentXP(prev => prev + 25);
     }
   };
 
@@ -61,6 +72,22 @@ export default function App() {
     );
     if (matchingCell) {
       setActiveCell(matchingCell);
+    }
+  };
+
+  // Manage Quiz / Matching Pass rewards
+  const handleQuizPass = (score: number) => {
+    const gainedXP = score * 50;
+    setStudentXP(prev => prev + gainedXP);
+    setStreakCounter(p => p + 1);
+    setCompletionsCount(p => p + 1);
+
+    // Dynamic badge unlock
+    if (score >= 3 && !unlockedBadges.includes("syllabus-master")) {
+      setUnlockedBadges(prev => [...prev, "syllabus-master"]);
+    }
+    if (score === 4 && !unlockedBadges.includes("clinical-cytologist")) {
+      setUnlockedBadges(prev => [...prev, "clinical-cytologist"]);
     }
   };
 
@@ -91,7 +118,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 transition-colors duration-200">
+    <div className="min-h-screen bg-slate-50/30 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-200">
       
       {/* Primary header navbar */}
       <Navbar
@@ -99,7 +126,6 @@ export default function App() {
         setDarkMode={setDarkMode}
         onNavigate={(view) => {
           setActiveView(view);
-          // If navigating from other pages, reset search or active items smoothly
           if (view === 'home') {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }
@@ -108,8 +134,56 @@ export default function App() {
         savedCount={savedIds.length}
       />
 
+      {/* Gamified Ribbon Scoreboard HUD */}
+      <div className="bg-slate-900 border-b border-slate-800 py-3 text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-3 text-xs">
+          <div className="flex items-center space-x-2">
+            <GraduationCap className="h-4 w-4 text-blue-400" />
+            <span className="font-semibold text-slate-300">Undergraduate Academic Scoreboard:</span>
+          </div>
+
+          <div className="flex items-center space-x-6">
+            
+            {/* 1. Learning Streak */}
+            <div className="flex items-center space-x-1.5" title="Daily study streak counter">
+              <Flame className="h-4.5 w-4.5 text-amber-500 fill-amber-500 animate-pulse" />
+              <span className="font-mono font-bold text-amber-400">{streakCounter} Day Streak</span>
+            </div>
+
+            {/* 2. Total XP Gained */}
+            <div className="flex items-center space-x-1.5" title="Academic experience points">
+              <Star className="h-4.5 w-4.5 text-yellow-450 fill-yellow-400" />
+              <span className="font-mono font-bold text-yellow-300">{studentXP} XP</span>
+            </div>
+
+            {/* 3. Syllabus percentage solved */}
+            <div className="flex items-center space-x-1.5" title="Syllabus chapters completed">
+              <Trophy className="h-4 w-4 text-emerald-400" />
+              <span className="font-medium text-slate-300">Chapters Completed: {completionsCount} of 4</span>
+            </div>
+
+            {/* 4. Badges */}
+            <div className="flex items-center space-x-1">
+              <span className="text-slate-400 text-[10px] uppercase font-mono mr-1">Badges:</span>
+              <div className="flex -space-x-1.5">
+                {unlockedBadges.includes("dapi-analyst") && (
+                  <span className="h-5 w-5 rounded-full bg-blue-600 text-white flex items-center justify-center font-extrabold text-[9px] border border-slate-900 cursor-help" title="DAPI Nuclear Analyst badge unlocked">🔬</span>
+                )}
+                {unlockedBadges.includes("syllabus-master") && (
+                  <span className="h-5 w-5 rounded-full bg-yellow-500 text-white flex items-center justify-center font-extrabold text-[9px] border border-slate-900 cursor-help" title="Cytology Exam Master badge unlocked">🏆</span>
+                )}
+                {unlockedBadges.includes("clinical-cytologist") && (
+                  <span className="h-5 w-5 rounded-full bg-emerald-600 text-white flex items-center justify-center font-extrabold text-[9px] border border-slate-900 cursor-help" title="Clinical Diagnostics Master badge unlocked">🕵️</span>
+                )}
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
       {/* Primary app viewport container */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-20">
         
         {/* VIEW A: HOME / EXPLORE ATLAS SCREEN */}
         {activeView === 'home' && (
@@ -143,7 +217,14 @@ export default function App() {
                 {/* Main active interactive view deck */}
                 <InteractiveViewer
                   images={IMAGES_DATA.filter(img => img.cell_id === activeCell.id)}
-                  onExplainImage={(img) => setExplainImage(img)}
+                  onExplainImage={(img) => {
+                    setExplainImage(img);
+                    // Add badge on viewing micrograph details
+                    if (!unlockedBadges.includes("dapi-analyst")) {
+                      setUnlockedBadges(prev => [...prev, "dapi-analyst"]);
+                      setStudentXP(prev => prev + 100);
+                    }
+                  }}
                   onToggleSaved={handleToggleSaved}
                   savedIds={savedIds}
                 />
@@ -154,14 +235,14 @@ export default function App() {
               <div className="lg:col-span-4 sticky top-20 z-10 space-y-6">
                 
                 {/* Embedded dynamic scientific index info box */}
-                <div className="bg-slate-50 dark:bg-slate-800/40 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700/80">
+                <div className="bg-white dark:bg-slate-900/65 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
                   <h3 className="text-xs font-bold font-mono text-slate-400 uppercase tracking-widest mb-3 flex items-center space-x-1.5">
                     <BookOpen className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                     <span>Focus Specimen Specs</span>
                   </h3>
                   <h4 className="text-base font-bold text-slate-900 dark:text-white leading-snug">{activeCell.name}</h4>
                   
-                  <div className="space-y-3 mt-4 text-[13px] text-slate-600 dark:text-slate-350 font-light">
+                  <div className="space-y-3 mt-4 text-[13px] text-slate-650 dark:text-slate-350 font-light">
                     <div>
                       <strong className="text-slate-800 dark:text-slate-200 block font-semibold text-xs uppercase tracking-wider font-mono">Biological Action:</strong>
                       <p className="mt-0.5 leading-relaxed">{activeCell.function}</p>
@@ -186,19 +267,36 @@ export default function App() {
           </div>
         )}
 
-        {/* VIEW B: COMPARE BENCH MARK MODE */}
+        {/* VIEW B: VIRTUAL MICROSCOPE (PLANT CELL FOCUS) */}
+        {activeView === 'plant-cell' && (
+          <div className="space-y-6">
+            <PlantCellMicroscope />
+          </div>
+        )}
+
+        {/* VIEW C: INTERACTIVE STUDY CENTRE (FLASHCARDS, BENCH MATCHING, MULTI-CHOICE EXAMS) */}
+        {activeView === 'learning' && (
+          <div className="space-y-6">
+            <InteractiveLearning 
+              onQuizPass={handleQuizPass}
+              completedQuizzesCount={completionsCount}
+            />
+          </div>
+        )}
+
+        {/* VIEW D: COMPARE BENCH MARK MODE */}
         {activeView === 'compare' && (
           <CompareMode images={IMAGES_DATA} />
         )}
 
-        {/* VIEW C: LIVE VIDEOS OF PROCESSES */}
+        {/* VIEW E: LIVE VIDEOS OF PROCESSES */}
         {activeView === 'videos' && (
           <VideoGallery videos={VIDEOS_DATA} />
         )}
 
-        {/* VIEW D: MY SAVED BOOKMARKS AND BIBLIOGRAPHY CITATIONS */}
+        {/* VIEW F: MY SAVED BOOKMARKS AND BIBLIOGRAPHY CITATIONS */}
         {activeView === 'saved' && (
-          <div className="py-6 duration-200 animate-fade-in space-y-8" id="bookmarks-section">
+          <div className="py-2 duration-200 animate-fade-in space-y-8" id="bookmarks-section">
             
             {/* Page header */}
             <div>
@@ -218,14 +316,14 @@ export default function App() {
                 {IMAGES_DATA.filter(img => savedIds.includes(img.id)).map((img) => (
                   <div 
                     key={img.id}
-                    className="p-5 bg-white dark:bg-slate-805 border border-slate-200 dark:border-slate-750 rounded-3xl shadow-sm flex flex-col lg:flex-row gap-6 items-start"
+                    className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm flex flex-col lg:flex-row gap-6 items-start"
                   >
                     
                     {/* Compact Image */}
                     <img
                       src={img.image_url}
                       alt={img.title}
-                      className="w-full lg:w-48 h-36 object-cover rounded-2xl border border-slate-100 dark:border-slate-700"
+                      className="w-full lg:w-48 h-36 object-cover rounded-2xl border border-slate-100 dark:border-slate-705"
                       referrerPolicy="no-referrer"
                     />
 
@@ -239,14 +337,14 @@ export default function App() {
                         
                         <button
                           onClick={() => handleToggleSaved(img)}
-                          className="px-3 py-1.2 text-[10px] text-red-600 bg-red-500/10 hover:bg-red-500/15 rounded-lg font-bold border border-red-200 hover:border-red-300 transition-colors cursor-pointer"
+                          className="px-3 py-1.2 text-[10px] text-red-600 bg-red-500/10 hover:bg-red-500/15 rounded-lg font-bold border border-red-200 hover:border-red-350 transition-colors cursor-pointer"
                         >
                           Remove Bookmark
                         </button>
                       </div>
 
                       {/* Citation block generators */}
-                      <div className="bg-slate-50 dark:bg-slate-900/60 p-4 rounded-2xl border border-slate-150 dark:border-slate-800 space-y-3.5">
+                      <div className="bg-slate-50 dark:bg-slate-950/60 p-4 rounded-2xl border border-slate-150 dark:border-slate-800 space-y-3.5">
                         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest font-mono">Citation Exporter Blocks:</span>
                         
                         {/* Format sets */}
@@ -266,7 +364,7 @@ export default function App() {
                                 {copiedCitationId === copyId ? (
                                   <>
                                     <Check className="h-3 w-3 text-emerald-500" />
-                                    <span className="text-emerald-600">Copied!</span>
+                                    <span className="text-emerald-600 font-bold">Copied!</span>
                                   </>
                                 ) : (
                                   <>
@@ -286,15 +384,15 @@ export default function App() {
                 ))}
               </div>
             ) : (
-              <div className="py-20 text-center border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-3xl max-w-2xl mx-auto bg-slate-50/50">
-                <Bookmark className="h-10 w-10 text-slate-300 mx-auto animate-pulse" />
+              <div className="py-20 text-center border-2 border-dashed border-slate-205 dark:border-slate-800 rounded-3xl max-w-2xl mx-auto bg-slate-50/50 dark:bg-slate-900/30">
+                <Bookmark className="h-10 w-10 text-slate-300 dark:text-slate-750 mx-auto animate-pulse" />
                 <h4 className="text-base font-bold text-slate-800 dark:text-white mt-4">Your collection is empty</h4>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto font-light leading-relaxed">
                   As you study, click the **"☆ Save Specimen to My Bio"** markers inside dynamic cells to easily export academic citation blocks for reports!
                 </p>
                 <button
                   onClick={() => setActiveView('home')}
-                  className="mt-5 px-5 py-2 bg-blue-605 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold cursor-pointer shadow-md"
+                  className="mt-5 px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold cursor-pointer shadow-md"
                 >
                   Return to Exploration Directory
                 </button>

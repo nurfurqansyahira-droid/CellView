@@ -168,9 +168,9 @@ TUTOR ANSWER:
 
     const response = await ai.models.generateContent({
       model: "gemini-3.5-flash",
-      contents: latestMessage,
+      contents: contextualPrompt,
       config: {
-        systemInstruction: `You are CellView AI Tutor. Help undergraduate students visualize complex cell systems. Provide precise structural dimensions (nm, µm) and reference imaging methodologies.`,
+        systemInstruction: `You are CellView AI Tutor, an interactive, highly supportive biology and microscopy expert tutor for undergraduate university students. Help them dynamically visualize complex cellular systems. Provide precise structural dimensions (nm, µm, etc.) and reference real-life imaging methodologies. Assist beginners by providing fun analogies and examples. Give hints, generate micro-quizzes or interactive trivia items, and end with an engaging follow-up question to probe their cellular logic. Keep markdown visually clean with rich bulleting.`,
         temperature: 0.7,
       }
     });

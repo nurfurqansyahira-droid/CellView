@@ -1,4 +1,4 @@
-export type CategoryType = 'cell_type' | 'organelle' | 'process';
+export type CategoryType = 'all' | 'cell_type' | 'organelle' | 'process';
 
 export type MicroscopeType = 
   | 'Brightfield Microscopy'
@@ -19,7 +19,7 @@ export interface AnnotationPoint {
 export interface CellItem {
   id: string;
   name: string;
-  category: CategoryType;
+  category: 'cell_type' | 'organelle' | 'process';
   description: string;
   function: string;
   size: string;
@@ -54,10 +54,12 @@ export interface MicroscopeVideo {
   cell_id: string;
   title: string;
   video_url: string;
+  embed_url?: string; // YouTube embed source
   microscope_type: MicroscopeType;
   explanation: string;
   poster_url?: string;
   interactive_annotations?: AnnotationPoint[];
+  learning_objectives?: string[]; // student learning milestones
 }
 
 export interface ChatMessage {
@@ -69,6 +71,39 @@ export interface ChatMessage {
 
 export interface SearchFiltersState {
   searchQuery: string;
-  category: CategoryType | 'all';
+  category: CategoryType;
   microscopeType: MicroscopeType | 'all';
+}
+
+// Student progress types
+export interface StudentProgress {
+  topicCompletions: Record<string, boolean>; // e.g. 'neuron': true
+  completedQuizzesCount: number;
+  unlockedBadgeIds: string[];
+  streakDays: number;
+  lastQuizScore?: number;
+}
+
+export interface Badge {
+  id: string;
+  title: string;
+  description: string;
+  iconName: string; // lucide icon identifier
+  unlockedAt?: string;
+}
+
+export interface Flashcard {
+  id: string;
+  question: string;
+  answer: string;
+  category: string;
+}
+
+export interface QuizQuestion {
+  id: string;
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+  category?: string;
 }

@@ -90,6 +90,15 @@ export const CELLS_DATA: CellItem[] = [
     function: 'Nutrient uptake, receptor signaling down-regulation, synaptic vesicle recycling, and antigen defense (phagocytosis).',
     size: 'Vesicle diameters range from 50 nm (clathrin pits) up to several micrometers (phagosomes).',
     location: 'Eukaryotic cell membrane interface.'
+  },
+  {
+    id: 'plant-cell',
+    name: 'Eukaryotic Plant Cell (Focus)',
+    category: 'cell_type',
+    description: 'Eukaryotic plant cells are characterized by rigid protective cell walls made of cellulose, large turgor-maintaining central vacuoles, and photosynthetic chloroplasts that synthesize light into chemical sugars. They feature double-membrane organelles and advanced cytoskeleton arrays.',
+    function: 'Photosynthesis, physical support and skeletal integrity, storage of nutrients, and growth via cell division.',
+    size: '10–100 µm (typically much larger and blockier than animal cells).',
+    location: 'All botanical structures including leaves, stems, roots apical meristems, and woody bark cords.'
   }
 ];
 
@@ -288,6 +297,30 @@ export const IMAGES_DATA: MicroscopeImage[] = [
       { id: 'mit-p-2', label: 'Cytoplasm Boundary', description: 'Intact outer boundary without chemical fixation shrinkage artifacts.', x: 24, y: 35 },
       { id: 'mit-p-3', label: 'Halo Artifact', description: 'Bright white outline rings created at steep phase-step boundaries, typical of phase rigs.', x: 70, y: 65 }
     ]
+  },
+  {
+    id: 'plant-cell-brightfield',
+    cell_id: 'plant-cell',
+    title: 'Elodea Leaf Cells showing rigid Cell Walls',
+    image_url: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=1200',
+    microscope_type: 'Brightfield Microscopy',
+    magnification: '400x',
+    stain_used: 'Iodine Potassium Iodide (stains cellular starches dark blue-purple)',
+    source: 'Botany Department Research Archive',
+    date_uploaded: '2025-06-20',
+    explanation: {
+      what_observed: 'Arranged layers of brick-like Elodea leaf cells. Clear cell boundaries, large central spaces representing the vacuole presses, and countless peripheral green plates.',
+      biological_significance: 'Demonstrates eukaryotic plant structural layout. The cell wall prevents cell lysis in hypotonic aquatic environments.',
+      visible_structures: ['Cell Wall', 'Cell Membrane boundary', 'Chloroplast granules', 'Cytoplasm channels'],
+      technique_explanation: 'Standard light transmission with iodine staining brings out intracellular membrane boundaries and highlights starch granules normally invisible under blank light.',
+      stains_markers: 'Iodine binds to amylose starch molecules creating a dark triiodide complex.',
+      learning_notes: 'Undergraduate tip: Starch grain localization proves the cell is actively storing glucose products synthesized inside the chloroplasts!'
+    },
+    annotations: [
+      { id: 'p-b-1', label: 'Cell Wall (Cellulose)', description: 'Thick outer rigid barrier that maintains structural skeleton.', x: 15, y: 30 },
+      { id: 'p-b-2', label: 'Chloroplasts', description: 'Tiny green discs moving in circles due to active cellular cytoplasmic streaming.', x: 45, y: 25 },
+      { id: 'p-b-3', label: 'Large Central Vacuole Area', description: 'Occupies up to 90% of total volume, filled with sap to maintain internal turgor pressure.', x: 55, y: 55 }
+    ]
   }
 ];
 
@@ -296,13 +329,19 @@ export const VIDEOS_DATA: MicroscopeVideo[] = [
     id: 'vid-mitosis',
     cell_id: 'mitosis',
     title: 'Mitosis Metaphase to Anaphase Transition',
-    video_url: 'https://assets.mixkit.co/videos/preview/mixkit-water-macro-shot-with-bubbles-and-ripples-43180-large.mp4', // we can use standard scenic/abstract or simple microscopy loops
+    video_url: 'https://assets.mixkit.co/videos/preview/mixkit-water-macro-shot-with-bubbles-and-ripples-43180-large.mp4',
+    embed_url: 'https://www.youtube.com/embed/L61Gp_d708Y',
     microscope_type: 'Fluorescence Microscopy',
     explanation: 'Time-lapse video recording of mitotic spindle assembly and chromosome separation. Notice how the sister chromatids line up synchronously at the metaphase plate before being pulled rapidly by microtubules toward opposing spindle poles during anaphase.',
     poster_url: 'https://images.unsplash.com/photo-1579154767071-460d3d2e33f3?auto=format&fit=crop&q=80&w=600',
     interactive_annotations: [
       { id: 'v-m-1', label: 'Metaphase Plate Alignment', description: 'Coordinates where chromosome duplicate pairs balance under microtubule tension.', x: 50, y: 50 },
       { id: 'v-m-2', label: 'Spindle Fibers', description: 'Dynamic microtubules (green) radiating outward from mitotic centrioles to capture centrometic kinetochores.', x: 28, y: 48 }
+    ],
+    learning_objectives: [
+      'Observe chromatid alignment on the equatorial metaphase plate.',
+      'Track the mechanical separation of sister chromatids via spindle fibers during Anaphase.',
+      'Differentiate the physical roles of kinetochore microtubules and polar microtubules.'
     ]
   },
   {
@@ -310,12 +349,18 @@ export const VIDEOS_DATA: MicroscopeVideo[] = [
     cell_id: 'macrophage',
     title: 'In-vivo Tissue Macrophage Crawling & Chemotaxis',
     video_url: 'https://assets.mixkit.co/videos/preview/mixkit-transparent-liquid-with-bubbles-flowing-40348-large.mp4',
+    embed_url: 'https://www.youtube.com/embed/7V6S0E2C8wA',
     microscope_type: 'Phase Contrast Microscopy',
     explanation: 'Watch an activated macrophage crawling through stromal matrix. It exhibits amoeboid locomotion driven by actin filament polymerization. Extending lamellipodia pull the posterior tail containing organic content in response to cytokine signals.',
     poster_url: 'https://images.unsplash.com/photo-1518152006812-edab29b069ac?auto=format&fit=crop&q=80&w=600',
     interactive_annotations: [
       { id: 'v-c-1', label: 'Leading Edge Lamellipodia', description: 'Broad, flat sheet-like projections driving the motile crawl.', x: 74, y: 42 },
       { id: 'v-c-2', label: 'Uropod (Retracting Tail)', description: 'The back end of the cell detaching from extracellular anchors to glide forward.', x: 24, y: 56 }
+    ],
+    learning_objectives: [
+      'Trace the fast structural assembly of leading edge lamellipodia which helps grasp pathogens.',
+      'Analyze cytokine gradient perception prompting directional crawling (Chemotaxis) in innate defense.',
+      'Observe the retraction of the trailing uropod tail from extracellular matrix adhesion points.'
     ]
   },
   {
@@ -323,12 +368,18 @@ export const VIDEOS_DATA: MicroscopeVideo[] = [
     cell_id: 'mitochondria',
     title: 'Cytoplasmic Streaming and Organelle Transport',
     video_url: 'https://assets.mixkit.co/videos/preview/mixkit-glowing-green-particles-moving-in-liquid-43093-large.mp4',
+    embed_url: 'https://www.youtube.com/embed/8t3vS7i7A2U',
     microscope_type: 'Confocal Microscopy',
-    explanation: 'Time-lapse video tracing active mitochondrial streaming. In high energy-demand cells, mitochondria do not remain stationary; they are transported along microtubule railways by kinesin and dynein molecular motors to satisfy local ATP requirements.',
+    explanation: 'Time-lapse video tracing active mitochondrial streaming. In high energy-demand cells, mitochondria do not remain stationary; they are transported along microtubule railways by kinesin and molecular motors to supply ATP.',
     poster_url: 'https://images.unsplash.com/photo-1532187863486-abf9d39d66e8?auto=format&fit=crop&q=80&w=600',
     interactive_annotations: [
       { id: 'v-s-1', label: 'Microtubule Track', description: 'Long molecular cables organizing cytoplasm routing and traffic flows.', x: 40, y: 35 },
       { id: 'v-s-2', label: 'Mobile Mitochondrion', description: 'Stained fluorescent orange, sliding rapidly down active tubulin shafts.', x: 62, y: 68 }
+    ],
+    learning_objectives: [
+      'Observe active cytoplasmic circulating speeds of up to 50 µm/min.',
+      'Understand the mechanical interactions of actin filaments and myosin motor proteins.',
+      'Evaluate streaming benefits for distributing nutrients and raw energy across large vegetative plant bodies.'
     ]
   }
 ];
